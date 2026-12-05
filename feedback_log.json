@@ -58,5 +58,17 @@
       15
     ],
     "correct": true
+  },
+  {
+    "timestamp": "2026-09-25T02:02:27.479Z",
+    "code": "for(int i=0;i<n;i++){\n for(int j=0;j<n-i-1;j++){\n  if(arr[j] > arr[j+1]){\n   swap(arr[j],arr[j+1]);\n  }\n }\n}\n",
+    "array": [
+      30,
+      10,
+      45,
+      20,
+      15
+    ],
+    "correct": false
   }
 ]

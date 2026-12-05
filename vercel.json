@@ -1,6 +1,8 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/api/save-visualization", "destination": "/api/save-visualization.js" }
+    { "source": "/", "destination": "/cover_page.html" },
+    { "source": "/api/save-visualization", "destination": "/api/save-visualization.js" },
+    { "source": "/api/feedback", "destination": "/api/feedback.js" }
   ]
 }
