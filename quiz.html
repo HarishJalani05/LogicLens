@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LogicLens - DSA Quiz</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Fira+Code:wght@300;400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="logiclens.css">
+    <style>
+        .quiz-wrapper {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 36px 24px 70px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quiz-panel {
+            background: rgba(12, 17, 32, 0.72);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        body.light .quiz-panel {
+            background: rgba(255, 255, 255, 0.88);
+            box-shadow: 0 12px 36px rgba(0, 100, 200, 0.06);
+        }
+
+        .quiz-topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 10px;
+            margin: 18px 0 22px;
+        }
+
+        .quiz-topic-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            padding: 13px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+
+        body.light .quiz-topic-btn {
+            background: #f8fafc;
+        }
+
+        .quiz-topic-btn:hover,
+        .quiz-topic-btn.selected {
+            border-color: var(--glow);
+            box-shadow: 0 0 16px rgba(0, 229, 255, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .quiz-topic-btn.selected {
+            background: rgba(0, 229, 255, 0.08);
+        }
+
+        .quiz-topic-title {
+            font-family: var(--ff);
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .quiz-topic-meta {
+            font-size: 11px;
+            color: var(--text2);
+        }
+
+        .quiz-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .quiz-count-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quiz-pill-btn {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .quiz-pill-btn.active {
+            border-color: var(--glow);
+            color: var(--glow);
+            background: rgba(0, 229, 255, 0.08);
+        }
+
+        .quiz-start-btn {
+            padding: 11px 24px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, var(--glow), var(--glow2));
+            color: #000;
+            font-family: var(--ff);
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .quiz-start-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 229, 255, 0.3);
+        }
+
+        .quiz-progress-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            color: var(--text2);
+            font-weight: 600;
+        }
+
+        .quiz-progress-bar {
+            height: 7px;
+            border-radius: 99px;
+            background: rgba(148, 163, 184, 0.18);
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--glow), var(--glow2));
+            transition: width 0.3s ease;
+        }
+
+        .quiz-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-badge {
+            font-family: var(--fm);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--glow);
+        }
+
+        .quiz-badge.type {
+            color: var(--amber);
+        }
+
+        .quiz-question-text {
+            font-family: var(--ff);
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .quiz-snippet {
+            font-family: var(--fm);
+            font-size: 12.5px;
+            background: #060913;
+            color: #e2e8f0;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        body.light .quiz-snippet {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        body.light .quiz-option {
+            background: #ffffff;
+        }
+
+        .quiz-option:hover:not(:disabled) {
+            border-color: var(--glow);
+            transform: translateX(3px);
+        }
+
+        .quiz-option.correct {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.14);
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .quiz-option.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.14);
+            color: #ef4444;
+        }
+
+        .quiz-opt-key {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--fm);
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(148, 163, 184, 0.16);
+            flex-shrink: 0;
+        }
+
+        .quiz-explanation {
+            padding: 14px 16px;
+            border-radius: 12px;
+            border-left: 4px solid var(--glow);
+            background: rgba(0, 229, 255, 0.06);
+            font-size: 13.5px;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .quiz-explanation.show {
+            display: block;
+        }
+
+        .quiz-results-hero {
+            text-align: center;
+            padding: 16px 0 24px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .quiz-score-big {
+            font-family: var(--ff);
+            font-size: 46px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--glow), var(--glow2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .quiz-review-list {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 22px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .quiz-review-item {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            font-size: 13px;
+        }
+
+        body.light .quiz-review-item {
+            background: #f8fafc;
+        }
+    </style>
+</head>
+
+<body class="light">
+    <nav>
+        <div class="logo">
+            <a href="cover_page.html"
+                style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px;">
+                <div class="logo-mark"><img src="LogicLens_Logo.png" alt="LogicLens Logo"></div>
+                <div class="logo-text">LogicLens</div>
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="cover_page.html"
+                style="color: var(--text2); text-decoration: none; font-size: 14px; font-weight: 500;">Home</a>
+            <a href="index.html"
+                style="color: var(--text2); text-decoration: none; font-size: 14px; font-weight: 500;">DSA Learning</a>
+            <a href="custom.html"
+                style="color: var(--text2); text-decoration: none; font-size: 14px; font-weight: 500;">Custom Code</a>
+            <a href="quiz.html"
+                style="color: var(--glow); text-decoration: none; font-size: 14px; font-weight: 600; border-bottom: 2px solid var(--glow); padding-bottom: 4px;">Quiz</a>
+            <label class="switch">
+                <input type="checkbox" id="themeToggle" />
+                <span class="slider"></span>
+            </label>
+        </div>
+    </nav>
+
+    <div class="quiz-wrapper">
+        <section class="hero" style="margin-bottom: 26px;">
+            <div class="hero-pill">Interactive DSA Assessment</div>
+            <h1>Test Your Visualized DSA Knowledge</h1>
+            <p>Practice expected outputs, dry-run traces, and time &amp; space complexities from the algorithms you explored.</p>
+        </section>
+
+        <!-- SETUP SCREEN -->
+        <div class="quiz-panel" id="quizSetupPanel">
+            <h2 style="font-family: var(--ff); font-size: 18px; margin: 0 0 6px;">Choose Topic to Test</h2>
+            <p style="font-size: 13px; color: var(--text2); margin: 0;">Select <strong>My Watched Topics</strong> to test algorithms you already visualized, or pick any DSA category.</p>
+
+            <div class="quiz-topic-grid" id="quizTopicGrid"></div>
+
+            <div class="quiz-controls-row">
+                <div class="quiz-count-group">
+                    <span style="font-size: 12.5px; font-weight: 600; color: var(--text2);">Questions:</span>
+                    <button type="button" class="quiz-pill-btn active" data-count="5">5</button>
+                    <button type="button" class="quiz-pill-btn" data-count="10">10</button>
+                    <button type="button" class="quiz-pill-btn" data-count="999">All</button>
+                </div>
+                <button type="button" class="quiz-start-btn" id="startQuizBtn">▶ Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- ACTIVE QUIZ SCREEN -->
+        <div class="quiz-panel" id="quizPlayPanel" style="display: none;">
+            <div class="quiz-progress-head">
+                <span id="quizProgressLabel">Question 1 of 5</span>
+                <span id="quizScoreLive">Score: 0</span>
+            </div>
+            <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" id="quizProgressFill" style="width: 0%;"></div>
+            </div>
+
+            <div class="quiz-badges">
+                <span class="quiz-badge" id="quizTopicBadge">Sort &amp; Search</span>
+                <span class="quiz-badge type" id="quizTypeBadge">Expected Output</span>
+            </div>
+
+            <div class="quiz-question-text" id="quizQuestionText"></div>
+            <div class="quiz-snippet notranslate" id="quizSnippet" style="display: none;"></div>
+            <div class="quiz-options" id="quizOptions"></div>
+
+            <div class="quiz-explanation" id="quizExplanation"></div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button type="button" class="quiz-pill-btn" id="quitQuizBtn">← Change Topic</button>
+                <button type="button" class="quiz-start-btn" id="nextQuestionBtn" style="display: none;">Next Question →</button>
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div class="quiz-panel" id="quizResultsPanel" style="display: none;">
+            <div class="quiz-results-hero">
+                <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text2); margin-bottom: 6px;">Quiz Complete</div>
+                <div class="quiz-score-big" id="quizFinalScore">0 / 0</div>
+                <div id="quizAccuracyText" style="font-size: 14px; color: var(--text2); margin-top: 6px;"></div>
+            </div>
+            <h3 style="font-family: var(--ff); font-size: 15px; margin: 0 0 12px;">Answer Review</h3>
+            <div class="quiz-review-list" id="quizReviewList"></div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap;">
+                <button type="button" class="quiz-pill-btn" id="backToTopicsBtn">Choose Another Topic</button>
+                <button type="button" class="quiz-start-btn" id="retryQuizBtn">↻ Retry Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>LogicLens • Visualizing Code Logic</footer>
+
+    <script>
+        const QUIZ_BANK = [
+            // --- SORT & SEARCH (14 subtopics) ---
+            {
+                topic: "Sort & Search",
+                subtopic: "bubble",
+                type: "Expected Output",
+                q: "Given array [30, 10, 45, 20, 15], what is the array immediately after the 1st full pass of Bubble Sort?",
+                snippet: "Input: [30, 10, 45, 20, 15]",
+                options: ["[10, 30, 20, 15, 45]", "[10, 15, 20, 30, 45]", "[10, 30, 45, 20, 15]", "[15, 10, 30, 20, 45]"],
+                answer: 0,
+                explain: "In Pass 1, Bubble Sort bubbles the largest element (45) all the way to the rightmost index: 30>10 swaps -> [10,30,45,20,15], 45>20 swaps, 45>15 swaps -> [10, 30, 20, 15, 45]."
+            },
+            {
+                topic: "Sort & Search",
+                subtopic: "insertion",
+                type: "Time & Space Complexity",
+                q: "What is the best-case time complexity of Insertion Sort when the input array is already sorted?",
+                options: ["O(n)", "O(n log n)", "O(n²)", "O(1)"],
+                answer: 0,
+                explain: "When the array is already sorted, the inner while loop condition (arr[j] > key) fails immediately on every element, resulting in O(n) time and O(1) space."
+            },
+            {
+                topic: "Sort & Search",
+                subtopic: "selection",
+                type: "Concept & Trace",
+                q: "Why is Selection Sort generally NOT stable, and what is its space complexity?",
+                options: ["Long-distance swaps can reorder equal keys; Space is O(1)", "It uses a recursion stack; Space is O(n)", "It only swaps adjacent items; Space is O(log n)", "It requires a frequency array; Space is O(k)"],
+                answer: 0,
+                explain: "Selection Sort performs in-place minimum selection with O(1) auxiliary space, but swapping the minimum directly with arr[i] can jump over equal elements."
+            },
+            {
+                topic: "Sort & Search",
+                subtopic: "quick",
+                type: "Time & Space Complexity",
+                q: "What is the worst-case time complexity of Quick Sort (e.g., when choosing an extreme element as pivot on a sorted array)?",
+                options: ["O(n²)", "O(n log n)", "O(n)", "O(log n)"],
+                answer: 0,
+                explain: "Unbalanced partitions of size 0 and n-1 lead to n recursive levels, giving O(n²) worst-case time, though average case is O(n log n)."
+            },
+            {
+                topic: "Sort & Search",
+                subtopic: "merge",
+                type: "Time & Space Complexity",
+                q: "What are the worst-case time and auxiliary space complexities of standard Merge Sort?",
+                options: ["Time: O(n log n), Space: O(n)", "Time: O(n²), Space: O(1)", "Time: O(n log n), Space: O(1)", "Time: O(n), Space: O(n)"],
+                answer: 0,
+                explain: "Merge Sort always divides the array in half (log n levels) and merges in O(n) time using an O(n) temporary buffer, guaranteeing O(n log n) worst-case time."
+            },
+            {
+                topic: "Sort & Search",
+                subtopic: "binary",
+                type: "Expected Output",
+                q: "In Binary Search on [5, 12, 18, 25, 34, 42, 50] for target = 18, what is the first mid index (0-based) checked using low + Math.floor((high - low)/2)?",
+                snippet: "arr = [5, 12, 18, 25, 34, 42, 50], low = 0, high = 6",
+                options: ["Index 3 (value 25)", "Index 2 (value 18)", "Index 4 (value 34)", "Index 0 (value 5)"],
+                answer: 0,
+                explain: "mid = 0 + Math.floor((6 - 0) / 2) = 3, which holds 25. Since 18 < 25, high moves to mid - 1 = 2."
+            },
+            {
+                topic: "Sort & Search",
+                subtopic: "sliding_window",
+                type: "Expected Output",
+                q: "What is the maximum sum of any contiguous subarray of size k = 3 in [2, 1, 5, 1, 3, 2] using Sliding Window?",
+                snippet: "arr = [2, 1, 5, 1, 3, 2], k = 3",
+                options: ["9", "8", "10", "7"],
+                answer: 0,
+                explain: "Windows of size 3: [2,1,5]=8, [1,5,1]=7, [5,1,3]=9, [1,3,2]=6. The maximum window sum is 9 in O(n) time."
+            },
+
+            // --- STACK ---
+            {
+                topic: "Stack",
+                subtopic: "array",
+                type: "Time & Space Complexity",
+                q: "In both Array-based and Linked-List Stacks, what are the time complexities of Push, Pop, and Peek?",
+                options: ["O(1) for all three", "O(1) Push/Pop, O(n) Peek", "O(n) Push, O(1) Pop", "O(log n) for all three"],
+                answer: 0,
+                explain: "All core stack operations operate only at the top pointer/head, taking O(1) time and O(1) auxiliary space per operation."
+            },
+            {
+                topic: "Stack",
+                subtopic: "shunting",
+                type: "Expected Output",
+                q: "Using Shunting Yard, what is the Postfix (RPN) output for the infix expression: A + B * C ?",
+                options: ["A B C * +", "A B + C *", "+ A * B C", "A * B C +"],
+                answer: 0,
+                explain: "Because * has higher precedence than +, * is pushed on top of + and popped before +, yielding A B C * +."
+            },
+            {
+                topic: "Stack",
+                subtopic: "postfix",
+                type: "Expected Output",
+                q: "What is the final result when evaluating the Postfix expression: 5 3 + 2 * ?",
+                options: ["16", "11", "13", "10"],
+                answer: 0,
+                explain: "Push 5, push 3 -> '+' computes 5 + 3 = 8 -> push 2 -> '*' computes 8 * 2 = 16."
+            },
+            {
+                topic: "Stack",
+                subtopic: "nge",
+                type: "Expected Output",
+                q: "For input [4, 5, 2, 25], what is the Next Greater Element array using a Monotonic Stack?",
+                options: ["[5, 25, 25, -1]", "[5, 25, -1, -1]", "[25, 25, 25, -1]", "[-1, 5, 25, -1]"],
+                answer: 0,
+                explain: "Next greater to the right: 4 -> 5, 5 -> 25, 2 -> 25, 25 -> -1."
+            },
+
+            // --- QUEUE ---
+            {
+                topic: "Queue",
+                subtopic: "circular",
+                type: "Concept & Trace",
+                q: "In a Circular Queue of capacity N, how is the rear pointer advanced on Enqueue?",
+                options: ["rear = (rear + 1) % N", "rear = rear + 1", "rear = (rear - 1) % N", "rear = N - 1"],
+                answer: 0,
+                explain: "Modulo arithmetic ((rear + 1) % N) wraps rear back to index 0 when it reaches the end of the fixed-size array, preventing wasted space."
+            },
+            {
+                topic: "Queue",
+                subtopic: "slidingmax",
+                type: "Expected Output",
+                q: "For array [1, 3, -1, -3, 5, 3, 6, 7] and window k = 3, what are the first three Sliding Window Maximums?",
+                options: ["[3, 3, 5]", "[3, 5, 5]", "[1, 3, 5]", "[3, -1, 5]"],
+                answer: 0,
+                explain: "max(1,3,-1)=3, max(3,-1,-3)=3, max(-1,-3,5)=5. A monotonic deque computes each window max in O(1) amortized time."
+            },
+            {
+                topic: "Queue",
+                subtopic: "lru",
+                type: "Time & Space Complexity",
+                q: "What data structures combine to give O(1) get() and put() in an LRU Cache?",
+                options: ["Hash Map + Doubly Linked List", "Stack + Binary Search Tree", "Min Heap + Array", "Trie + Circular Queue"],
+                answer: 0,
+                explain: "The Hash Map provides O(1) key lookup while the Doubly Linked List allows O(1) move-to-front and tail eviction."
+            },
+
+            // --- TREES ---
+            {
+                topic: "Trees",
+                subtopic: "traversals",
+                type: "Expected Output",
+                q: "For a BST with root 20, left child 10, right child 30, what is the Inorder traversal?",
+                options: ["10, 20, 30", "20, 10, 30", "10, 30, 20", "30, 20, 10"],
+                answer: 0,
+                explain: "Inorder traversal visits Left -> Root -> Right, which always outputs a BST's keys in sorted ascending order: 10, 20, 30."
+            },
+            {
+                topic: "Trees",
+                subtopic: "avl",
+                type: "Time & Space Complexity",
+                q: "Why does an AVL Tree guarantee O(log n) search, insert, and delete even in the worst case?",
+                options: ["It enforces |height(left) - height(right)| <= 1 via rotations", "It stores all keys in a sorted array", "It never allows more than 3 levels", "It uses a hash function at each node"],
+                answer: 0,
+                explain: "AVL trees maintain strict balance factors (-1, 0, +1) using LL, RR, LR, and RL rotations, keeping height O(log n)."
+            },
+            {
+                topic: "Trees",
+                subtopic: "heap",
+                type: "Concept & Trace",
+                q: "In a 0-indexed array representation of a Binary Heap, what are the children indices of node at index i?",
+                options: ["2*i + 1 and 2*i + 2", "i + 1 and i + 2", "2*i and 2*i + 1", "i / 2 and i / 2 + 1"],
+                answer: 0,
+                explain: "In 0-indexed complete binary trees, left child is at 2*i + 1, right child is at 2*i + 2, and parent is at Math.floor((i - 1) / 2)."
+            },
+            {
+                topic: "Trees",
+                subtopic: "segmenttree",
+                type: "Time & Space Complexity",
+                q: "What is the time complexity of a Range Query and a Point Update on a Segment Tree of N elements?",
+                options: ["O(log N) for both", "O(N) query, O(1) update", "O(1) query, O(N) update", "O(N log N) for both"],
+                answer: 0,
+                explain: "Building takes O(N), while both range queries and point updates traverse at most O(log N) tree levels."
+            },
+
+            // --- GRAPHS ---
+            {
+                topic: "Graphs",
+                subtopic: "bfsdfs",
+                type: "Concept & Trace",
+                q: "Which traversal guarantees finding the shortest path (fewest edges) in an unweighted graph, and what structure does it use?",
+                options: ["BFS using a Queue (FIFO)", "DFS using a Stack (LIFO)", "Dijkstra using a Stack", "Topological Sort using Recursion"],
+                answer: 0,
+                explain: "BFS explores vertices level by level using a Queue, so the first time it reaches a target vertex is guaranteed to be via the shortest edge path."
+            },
+            {
+                topic: "Graphs",
+                subtopic: "dijkstra",
+                type: "Time & Space Complexity",
+                q: "What is the time complexity of Dijkstra's Shortest Path algorithm using a binary min-heap priority queue?",
+                options: ["O((V + E) log V)", "O(V³)", "O(V + E)", "O(E²)"],
+                answer: 0,
+                explain: "Each vertex is extracted once and each edge relaxation may push/decrease-key in the priority queue, taking O((V + E) log V) time (for non-negative weights)."
+            },
+            {
+                topic: "Graphs",
+                subtopic: "toposort",
+                type: "Concept & Trace",
+                q: "In Kahn's Algorithm for Topological Sort, which vertices are initially pushed into the queue?",
+                options: ["All vertices with in-degree 0", "All vertices with out-degree 0", "Only vertex 0", "Vertices with the highest edge weight"],
+                answer: 0,
+                explain: "Vertices with in-degree 0 have no remaining prerequisites and can be ordered first."
+            },
+
+            // --- STRINGS ---
+            {
+                topic: "Strings",
+                subtopic: "kmp",
+                type: "Time & Space Complexity",
+                q: "What is the worst-case time complexity of KMP pattern matching for text length N and pattern length M?",
+                options: ["O(N + M)", "O(N · M)", "O(N log M)", "O(M²)"],
+                answer: 0,
+                explain: "KMP precomputes the LPS (Longest Prefix Suffix) array in O(M) and scans the text in O(N) without ever backtracking the text pointer."
+            },
+            {
+                topic: "Strings",
+                subtopic: "dp",
+                type: "Expected Output",
+                q: "What is the minimum Edit Distance (Levenshtein) between 'cat' and 'cut'?",
+                options: ["1", "2", "3", "0"],
+                answer: 0,
+                explain: "Only 1 operation is needed: replace 'a' with 'u'."
+            },
+
+            // --- SENTENCES ---
+            {
+                topic: "Sentences",
+                subtopic: "substring",
+                type: "Expected Output",
+                q: "What is the length of the Longest Substring Without Repeating Characters in 'abcabcbb'?",
+                options: ["3", "4", "2", "5"],
+                answer: 0,
+                explain: "The longest substring with all unique characters is 'abc' (length 3)."
+            },
+            {
+                topic: "Sentences",
+                subtopic: "wordfreq",
+                type: "Time & Space Complexity",
+                q: "What is the average time complexity to count word frequencies across N characters / W words using a Hash Map?",
+                options: ["O(N)", "O(N log W)", "O(W²)", "O(N²)"],
+                answer: 0,
+                explain: "Tokenizing the sentence and inserting/updating each word in a Hash Map takes O(1) average per word, so O(N) overall."
+            },
+
+            // --- DYNAMIC PROGRAMMING ---
+            {
+                topic: "Dynamic Programming",
+                subtopic: "coinchange",
+                type: "Expected Output",
+                q: "With coins = [1, 2, 5] and target amount = 11, what is the minimum number of coins needed?",
+                options: ["3 (5 + 5 + 1)", "2 (5 + 6)", "4 (5 + 2 + 2 + 2)", "11 (all 1s)"],
+                answer: 0,
+                explain: "Bottom-Up DP finds dp[11] = 3 using two 5-coins and one 1-coin (5 + 5 + 1 = 11)."
+            },
+            {
+                topic: "Dynamic Programming",
+                subtopic: "knapsack",
+                type: "Time & Space Complexity",
+                q: "What is the time complexity of 0/1 Knapsack with N items and capacity W using Tabulation?",
+                options: ["O(N · W)", "O(2^N)", "O(N log W)", "O(N + W)"],
+                answer: 0,
+                explain: "The 2D DP table has N rows and W+1 columns, computing each cell in O(1) for O(N · W) total time."
+            },
+            {
+                topic: "Dynamic Programming",
+                subtopic: "lis",
+                type: "Expected Output",
+                q: "What is the length of the Longest Increasing Subsequence (LIS) in [10, 9, 2, 5, 3, 7, 101, 18]?",
+                options: ["4", "3", "5", "6"],
+                answer: 0,
+                explain: "One valid LIS of length 4 is [2, 3, 7, 101] (or [2, 3, 7, 18])."
+            },
+
+            // --- BACKTRACKING ---
+            {
+                topic: "Backtracking",
+                subtopic: "nqueens",
+                type: "Expected Output",
+                q: "In the 4-Queens problem (4x4 chessboard), how many distinct valid placements exist?",
+                options: ["2", "4", "1", "8"],
+                answer: 0,
+                explain: "For N = 4, Backtracking finds exactly 2 valid non-attacking queen configurations."
+            },
+            {
+                topic: "Backtracking",
+                subtopic: "nqueens",
+                type: "Concept & Trace",
+                q: "When does Backtracking prune a branch in N-Queens?",
+                options: ["When placing a queen conflicts with an earlier queen's column or diagonal", "Only after placing all N queens", "When the board is half empty", "Never; it checks every leaf"],
+                answer: 0,
+                explain: "As soon as a column or diagonal conflict is detected, the solver prunes that entire subtree and backtracks immediately."
+            },
+            {
+                topic: "Backtracking",
+                subtopic: "subsets",
+                type: "Time & Space Complexity",
+                q: "For an array of N distinct elements, how many total subsets are generated by Backtracking?",
+                options: ["2^N", "N!", "N²", "2 · N"],
+                answer: 0,
+                explain: "Each of the N elements has 2 choices (include or exclude), producing 2^N subsets."
+            }
+        ];
+
+        const TOPIC_LIST = [
+            { key: "watched", label: "⭐ My Watched Topics", desc: "Questions from topics you visualized" },
+            { key: "all", label: "🌐 All DSA Topics", desc: "Full mixed assessment" },
+            { key: "Sort & Search", label: "📊 Sort & Search", desc: "Sorting, Binary Search, Windows" },
+            { key: "Stack", label: "📚 Stack", desc: "Shunting Yard, Postfix, NGE" },
+            { key: "Queue", label: "🚶 Queue", desc: "Circular, Deque, LRU Cache" },
+            { key: "Trees", label: "🌳 Trees", desc: "BST, AVL, Heap, Segment Tree" },
+            { key: "Graphs", label: "🕸️ Graphs", desc: "BFS/DFS, Dijkstra, Topo Sort" },
+            { key: "Strings", label: "🔤 Strings", desc: "KMP, Z-Algo, Edit Distance" },
+            { key: "Sentences", label: "📝 Sentences", desc: "Substrings, Word Frequency" },
+            { key: "Dynamic Programming", label: "🧩 Dynamic Prog.", desc: "Coin Change, Knapsack, LIS" },
+            { key: "Backtracking", label: "♟️ Backtracking", desc: "N-Queens, Subsets, Maze" }
+        ];
+
+        let selectedTopic = "watched";
+        let selectedCount = 5;
+        let activeQuestions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let reviewLog = [];
+
+        function getWatchedTopicsSet() {
+            try {
+                const raw = localStorage.getItem("logiclens_current_user");
+                const user = raw ? JSON.parse(raw) : null;
+                if (!user) return new Set();
+                const set = new Set();
+                const completed = user.completedSubtopics || {};
+                const watched = user.watchedTopics || {};
+                Object.keys(completed).forEach(k => { if (Array.isArray(completed[k]) && completed[k].length > 0) set.add(k); });
+                Object.keys(watched).forEach(k => { if (Number(watched[k]) > 0) set.add(k); });
+                return set;
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function renderTopicGrid() {
+            const watchedSet = getWatchedTopicsSet();
+            const grid = document.getElementById("quizTopicGrid");
+            grid.innerHTML = TOPIC_LIST.map(t => {
+                const count = t.key === "all"
+                    ? QUIZ_BANK.length
+                    : t.key === "watched"
+                        ? (watchedSet.size > 0 ? QUIZ_BANK.filter(q => watchedSet.has(q.topic)).length : QUIZ_BANK.length)
+                        : QUIZ_BANK.filter(q => q.topic === t.key).length;
+                const meta = t.key === "watched" && watchedSet.size === 0
+                    ? `Watch any visualisation first (uses All: ${count} Qs)`
+                    : `${t.desc} • ${count} Qs`;
+                return `
+                    <button type="button" class="quiz-topic-btn ${selectedTopic === t.key ? "selected" : ""}" data-topic="${t.key}">
+                        <span class="quiz-topic-title">${t.label}</span>
+                        <span class="quiz-topic-meta">${meta}</span>
+                    </button>
+                `;
+            }).join("");
+
+            grid.querySelectorAll(".quiz-topic-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    selectedTopic = btn.dataset.topic;
+                    renderTopicGrid();
+                });
+            });
+        }
+
+        document.querySelectorAll(".quiz-pill-btn[data-count]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".quiz-pill-btn[data-count]").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                selectedCount = Number(btn.dataset.count) || 5;
+            });
+        });
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz() {
+            const watchedSet = getWatchedTopicsSet();
+            let pool = [];
+            if (selectedTopic === "all") {
+                pool = [...QUIZ_BANK];
+            } else if (selectedTopic === "watched") {
+                pool = watchedSet.size > 0 ? QUIZ_BANK.filter(q => watchedSet.has(q.topic)) : [...QUIZ_BANK];
+            } else {
+                pool = QUIZ_BANK.filter(q => q.topic === selectedTopic);
+            }
+
+            activeQuestions = shuffle(pool).slice(0, Math.min(selectedCount, pool.length));
+            currentIdx = 0;
+            score = 0;
+            reviewLog = [];
+
+            document.getElementById("quizSetupPanel").style.display = "none";
+            document.getElementById("quizResultsPanel").style.display = "none";
+            document.getElementById("quizPlayPanel").style.display = "block";
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const item = activeQuestions[currentIdx];
+            const total = activeQuestions.length;
+
+            document.getElementById("quizProgressLabel").innerText = `Question ${currentIdx + 1} of ${total}`;
+            document.getElementById("quizScoreLive").innerText = `Score: ${score}`;
+            document.getElementById("quizProgressFill").style.width = `${Math.round((currentIdx / total) * 100)}%`;
+
+            document.getElementById("quizTopicBadge").innerText = item.topic;
+            document.getElementById("quizTypeBadge").innerText = item.type;
+            document.getElementById("quizQuestionText").innerText = item.q;
+
+            const snippetEl = document.getElementById("quizSnippet");
+            if (item.snippet) {
+                snippetEl.innerText = item.snippet;
+                snippetEl.style.display = "block";
+            } else {
+                snippetEl.style.display = "none";
+            }
+
+            const expEl = document.getElementById("quizExplanation");
+            expEl.classList.remove("show");
+            expEl.innerHTML = "";
+
+            const nextBtn = document.getElementById("nextQuestionBtn");
+            nextBtn.style.display = "none";
+            nextBtn.innerText = currentIdx === total - 1 ? "View Results →" : "Next Question →";
+
+            // Shuffle option order while preserving correct answer tracking
+            const indexedOpts = item.options.map((text, idx) => ({ text, isCorrect: idx === item.answer }));
+            const shuffledOpts = shuffle(indexedOpts);
+            const letters = ["A", "B", "C", "D"];
+
+            const optsEl = document.getElementById("quizOptions");
+            optsEl.innerHTML = "";
+            shuffledOpts.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "quiz-option";
+                btn.innerHTML = `<span class="quiz-opt-key">${letters[i]}</span><span>${opt.text}</span>`;
+                btn.onclick = () => handleAnswer(btn, opt.isCorrect, shuffledOpts, item);
+                optsEl.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedBtn, isCorrect, shuffledOpts, item) {
+            const buttons = document.querySelectorAll("#quizOptions .quiz-option");
+            buttons.forEach((b, idx) => {
+                b.disabled = true;
+                if (shuffledOpts[idx].isCorrect) {
+                    b.classList.add("correct");
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+            } else {
+                selectedBtn.classList.add("wrong");
+            }
+
+            document.getElementById("quizScoreLive").innerText = `Score: ${score}`;
+            const expEl = document.getElementById("quizExplanation");
+            expEl.innerHTML = `<strong>${isCorrect ? "✅ Correct!" : "❌ Not quite."}</strong> ${item.explain}`;
+            expEl.classList.add("show");
+            document.getElementById("nextQuestionBtn").style.display = "inline-block";
+
+            reviewLog.push({
+                q: item.q,
+                topic: item.topic,
+                isCorrect,
+                correctText: item.options[item.answer],
+                explain: item.explain
+            });
+        }
+
+        function showResults() {
+            document.getElementById("quizPlayPanel").style.display = "none";
+            document.getElementById("quizResultsPanel").style.display = "block";
+            document.getElementById("quizProgressFill").style.width = "100%";
+
+            const total = activeQuestions.length;
+            const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+            document.getElementById("quizFinalScore").innerText = `${score} / ${total}`;
+            document.getElementById("quizAccuracyText").innerText = `Accuracy: ${pct}% — ${pct >= 80 ? "Excellent mastery!" : pct >= 50 ? "Good progress! Try reviewing the visualisations." : "Keep exploring the visualisations and try again!"}`;
+
+            document.getElementById("quizReviewList").innerHTML = reviewLog.map((r, i) => `
+                <div class="quiz-review-item" style="border-left: 4px solid ${r.isCorrect ? "#22c55e" : "#ef4444"};">
+                    <div style="font-weight:700;margin-bottom:4px;">${r.isCorrect ? "✅" : "❌"} Q${i + 1} (${r.topic}): ${r.q}</div>
+                    <div style="font-size:12px;color:#22c55e;font-weight:600;margin-bottom:3px;">Answer: ${r.correctText}</div>
+                    <div style="font-size:12px;color:var(--text2);">${r.explain}</div>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("startQuizBtn").addEventListener("click", startQuiz);
+        document.getElementById("retryQuizBtn").addEventListener("click", startQuiz);
+        document.getElementById("quitQuizBtn").addEventListener("click", () => {
+            document.getElementById("quizPlayPanel").style.display = "none";
+            document.getElementById("quizSetupPanel").style.display = "block";
+            renderTopicGrid();
+        });
+        document.getElementById("backToTopicsBtn").addEventListener("click", () => {
+            document.getElementById("quizResultsPanel").style.display = "none";
+            document.getElementById("quizSetupPanel").style.display = "block";
+            renderTopicGrid();
+        });
+        document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+            currentIdx++;
+            if (currentIdx >= activeQuestions.length) showResults();
+            else renderQuestion();
+        });
+
+        renderTopicGrid();
+    </script>
+    <script src="i18n.js"></script>
+    <script src="auth.js"></script>
+</body>
+
+</html>
