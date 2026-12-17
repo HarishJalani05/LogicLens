@@ -1,13 +1,14 @@
 /**
  * LogicLens i18n & Translation Manager
- * Supports English (en), Hindi (hi), and Marathi (mr)
+ * Supports English (en), Hindi (hi), Marathi (mr), and Gujarati (gu)
  */
 
 (function () {
     const SUPPORTED_LANGS = [
         { code: 'en', name: 'English', flag: '🇬🇧' },
         { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' },
-        { code: 'mr', name: 'मराठी', flag: '🇮🇳' }
+        { code: 'mr', name: 'मराठी', flag: '🇮🇳' },
+        { code: 'gu', name: 'ગુજરાતી', flag: '🇮🇳' }
     ];
 
     function getSavedLang() {
@@ -35,7 +36,7 @@
         if (window.google && window.google.translate) {
             new window.google.translate.TranslateElement({
                 pageLanguage: 'en',
-                includedLanguages: 'en,hi,mr',
+                includedLanguages: 'en,hi,mr,gu',
                 layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
                 autoDisplay: false
             }, 'google_translate_element');
@@ -45,6 +46,7 @@
             if (currentLang !== 'en') {
                 applyLanguage(currentLang, false);
             }
+            lockLangSelectorText();
         }
     };
 
@@ -68,14 +70,43 @@
 
     function applyLanguage(langCode, shouldReload = true) {
         setSavedLang(langCode);
+        lockLangSelectorText();
 
         const selectElem = document.querySelector('.goog-te-combo');
         if (selectElem) {
             selectElem.value = langCode;
             selectElem.dispatchEvent(new Event('change'));
+            setTimeout(lockLangSelectorText, 100);
+            setTimeout(lockLangSelectorText, 500);
+            setTimeout(lockLangSelectorText, 1200);
         } else if (shouldReload) {
             window.location.reload();
         }
+    }
+
+    function lockLangSelectorText() {
+        const langSelect = document.getElementById('logiclensLangSelect');
+        if (!langSelect) return;
+
+        const wrapper = document.getElementById('logiclensLangWrapper');
+        if (wrapper) {
+            wrapper.classList.add('notranslate', 'skiptranslate');
+            wrapper.setAttribute('translate', 'no');
+        }
+        langSelect.classList.add('notranslate', 'skiptranslate');
+        langSelect.setAttribute('translate', 'no');
+
+        const options = langSelect.querySelectorAll('option');
+        options.forEach(opt => {
+            opt.classList.add('notranslate', 'skiptranslate');
+            opt.setAttribute('translate', 'no');
+            const match = SUPPORTED_LANGS.find(l => l.code === opt.value);
+            if (match) {
+                if (opt.textContent !== match.name || opt.children.length > 0) {
+                    opt.textContent = match.name;
+                }
+            }
+        });
     }
 
     function renderLangSelector() {
@@ -86,15 +117,16 @@
 
         const wrapper = document.createElement('div');
         wrapper.id = 'logiclensLangWrapper';
-        wrapper.className = 'lang-select-wrapper';
+        wrapper.className = 'lang-select-wrapper notranslate skiptranslate';
+        wrapper.setAttribute('translate', 'no');
 
         let optionsHtml = SUPPORTED_LANGS.map(l => 
-            `<option value="${l.code}" ${l.code === currentLang ? 'selected' : ''}>${l.name}</option>`
+            `<option value="${l.code}" class="notranslate skiptranslate" translate="no" ${l.code === currentLang ? 'selected' : ''}>${l.name}</option>`
         ).join('');
 
         wrapper.innerHTML = `
-            <span class="lang-icon">🌐</span>
-            <select id="logiclensLangSelect" class="lang-select" aria-label="Select Language">
+            <span class="lang-icon notranslate" translate="no">🌐</span>
+            <select id="logiclensLangSelect" class="lang-select notranslate skiptranslate" translate="no" aria-label="Select Language">
                 ${optionsHtml}
             </select>
         `;
@@ -112,6 +144,19 @@
             langSelect.addEventListener('change', function (e) {
                 applyLanguage(e.target.value, true);
             });
+        }
+
+        lockLangSelectorText();
+
+        if (window.MutationObserver) {
+            let isRestoring = false;
+            const langObserver = new MutationObserver(() => {
+                if (isRestoring) return;
+                isRestoring = true;
+                lockLangSelectorText();
+                setTimeout(() => { isRestoring = false; }, 40);
+            });
+            langObserver.observe(wrapper, { childList: true, subtree: true, characterData: true });
         }
     }
 
@@ -139,6 +184,19 @@
             body > .skiptranslate:not(#logiclensLangWrapper) {
                 display: none !important;
             }
+            /* Prevent matra clipping in Hindi, Marathi, and Gujarati */
+            html[lang="hi"] h1, html[lang="mr"] h1, html[lang="gu"] h1,
+            html[lang="hi"] h2, html[lang="mr"] h2, html[lang="gu"] h2,
+            html[lang="hi"] .v2-hero-title, html[lang="mr"] .v2-hero-title, html[lang="gu"] .v2-hero-title,
+            html[lang="hi"] .hero h1, html[lang="mr"] .hero h1, html[lang="gu"] .hero h1,
+            html[lang="hi"] .card-title, html[lang="mr"] .card-title, html[lang="gu"] .card-title,
+            html.translated-ltr h1, html.translated-ltr h2,
+            html.translated-ltr .v2-hero-title, html.translated-ltr .hero h1, html.translated-ltr .card-title {
+                line-height: 1.38 !important;
+                padding-top: 0.15em !important;
+                padding-bottom: 0.15em !important;
+                overflow: visible !important;
+            }
         `;
         document.head.appendChild(style);
 
@@ -151,6 +209,7 @@
             if (banner) {
                 banner.style.display = 'none';
             }
+            lockLangSelectorText();
         }, 300);
     }
 
@@ -186,6 +245,12 @@
             'pre',
             'textarea',
             '.notranslate',
+            '.skiptranslate',
+            '.lang-select-wrapper',
+            '.lang-select',
+            '.lang-icon',
+            '#logiclensLangWrapper',
+            '#logiclensLangSelect',
             '.diff-code',
             '.comp-code',
             '.code-container',
