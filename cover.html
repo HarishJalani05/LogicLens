@@ -618,6 +618,7 @@
             display: none;
             grid-template-columns: 1.1fr 0.9fr;
             gap: 30px;
+            align-items: start;
             animation: fadeIn 0.4s ease-out;
         }
 
@@ -1098,16 +1099,24 @@
                                 <div class="tab-content active" id="time-tab">
                                     <div class="code-container">
                                         <div class="code-title">Source Code Example</div>
-                                        <div class="comp-code" style="margin-bottom: 0; height: 100%;">function
-                                            searchMatrix(matrix, target) {
-                                            let n = matrix.length;
+                                        <div class="comp-code" style="margin-bottom: 0; padding: 18px; line-height: 1.65;">function searchMatrix(matrix, target) {
+    let n = matrix.length;
 
-                                            // 1. Scan diagonal items (Single Loop)
-                                            for (let i = 0; i < n; i++) { if (matrix[i][i]===target) return true; } //
-                                                2. Scan entire grid (Nested Loops) for (let r=0; r < n; r++) { for (let
-                                                c=0; c < n; c++) { if (matrix[r][c]===target) return true; } } return
-                                                false; }</div>
-                                        </div>
+    // 1. Scan diagonal items (Single Loop)
+    for (let i = 0; i < n; i++) {
+        if (matrix[i][i] === target) return true;
+    }
+
+    // 2. Scan entire grid (Nested Loops)
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (matrix[r][c] === target) return true;
+        }
+    }
+
+    return false;
+}</div>
+                                    </div>
                                         <div class="explain-container">
                                             <div class="explain-title">
                                                 <span style="color: var(--glow)">Time Complexity: O(N²)</span>
@@ -1157,20 +1166,19 @@
                                     <div class="tab-content" id="space-tab">
                                         <div class="code-container">
                                             <div class="code-title">Source Code Example</div>
-                                            <div class="comp-code" style="margin-bottom: 0; height: 100%;">function
-                                                generateMultiples(n) {
-                                                let result = [];
+                                            <div class="comp-code" style="margin-bottom: 0; padding: 18px; line-height: 1.65;">function generateMultiples(n) {
+    let result = [];
 
-                                                // 1. Recursive call stack helper
-                                                function helper(current) {
-                                                if (current > n) return;
-                                                result.push(current * 2);
-                                                helper(current + 1);
-                                                }
+    // 1. Recursive call stack helper
+    function helper(current) {
+        if (current > n) return;
+        result.push(current * 2);
+        helper(current + 1);
+    }
 
-                                                helper(1);
-                                                return result;
-                                                }</div>
+    helper(1);
+    return result;
+}</div>
                                         </div>
                                         <div class="explain-container">
                                             <div class="explain-title">
@@ -1278,13 +1286,19 @@
             </div>
             <div class="about-modal-body">
                 <h4>Overview</h4>
-                <p>LogicLens is a state-of-the-art interactive code visualization and data structure execution platform designed to make computer science concepts clear, accessible, and intuitive.</p>
+                <p>LogicLens is a state-of-the-art interactive code visualization and data structure execution platform
+                    designed to make computer science concepts clear, accessible, and intuitive.</p>
 
                 <h4>Core Features</h4>
                 <ul>
-                    <li><strong>DSA Learning Suite:</strong> Zero-latency client-side visualizers for Sorting (Bubble, Selection, Insertion, Quick Sort), Trees (BST & AVL), Graphs (BFS, DFS, Dijkstra), Stacks, Queues, Strings (KMP, Rabin-Karp), and Sentences.</li>
-                    <li><strong>Custom Code Sandbox:</strong> Powered by Node.js VM execution and Gemini AI to step-trace custom algorithms in C++, Java, Python, and JS with automatic syntax error detection.</li>
-                    <li><strong>Multilingual Support:</strong> Real-time translation supporting English, Hindi, and Marathi.</li>
+                    <li><strong>DSA Learning Suite:</strong> Zero-latency client-side visualizers for Sorting (Bubble,
+                        Selection, Insertion, Quick Sort), Trees (BST & AVL), Graphs (BFS, DFS, Dijkstra), Stacks,
+                        Queues, Strings (KMP, Rabin-Karp), and Sentences.</li>
+                    <li><strong>Custom Code Sandbox:</strong> Powered by Node.js VM execution and Gemini AI to
+                        step-trace custom algorithms in C++, Java, Python, and JS with automatic syntax error detection.
+                    </li>
+                    <li><strong>Multilingual Support:</strong> Real-time translation supporting English, Hindi, Marathi,
+                        and Gujarati.</li>
                 </ul>
             </div>
         </div>
@@ -1296,6 +1310,7 @@
         }
     </script>
     <script src="i18n.js"></script>
+    <script src="auth.js"></script>
 </body>
 
 </html>
